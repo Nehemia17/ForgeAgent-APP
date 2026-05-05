@@ -1,0 +1,17 @@
+fastapi
+uvicorn[standard]
+python-multipart
+python-dotenv
+crewai
+crewai-tools
+langchain-openai
+pandas
+scikit-learn
+xgboost
+sse-starlette
+pydantic
+pydantic-settings
+aiofiles
+google-generativeai
+streamlit
+requests
