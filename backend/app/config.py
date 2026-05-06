@@ -1,7 +1,7 @@
 """
 ForgeAgent AI – Configuration
 Centralises all settings; reads from .env / environment variables.
-LLM calls are routed to a local Ollama or vLLM server (AMD ROCm compatible).
+Supports both local API providers and self-hosted vLLM on AMD ROCm.
 """
 
 from __future__ import annotations
@@ -25,20 +25,26 @@ class Settings(BaseSettings):
         extra="ignore",
     )
 
-    # ── API Keys ─────────────────────────────────────────────────────────
+    # ── API Keys (untuk fallback ke API pihak ketiga) ────────────────
     gemini_api_key: str = ""
     groq_api_key: str = ""
 
-    # ── Model identifiers ────────────────────────────────────────────────
-    agent_a_model: str = "gemini/gemini-2.5-flash"  # Atau gemini-1.5-flash
-    agent_b_model: str = "gemini/gemini-2.5-flash"
-    agent_c_model: str = "groq/llama-3.3-70b-versatile"
+    # ── vLLM Server on AMD MI300X ────────────────────────────────────
+    # URL vLLM server yang jalan di GPU droplet
+    code_llm_base_url: str = "http://localhost:8001/v1"   # Qwen Coder
+    text_llm_base_url: str = "http://localhost:8002/v1"   # Llama 3.3
+    vllm_api_key: str = "forgeagent-secret-key"
 
-    # ── File handling ────────────────────────────────────────────────────
+    # ── Model identifiers (sesuai yang di-serve oleh vLLM) ──────────
+    agent_a_model: str = "openai/Qwen/Qwen2.5-Coder-32B-Instruct-AWQ"
+    agent_b_model: str = "openai/Qwen/Qwen2.5-Coder-32B-Instruct-AWQ"
+    agent_c_model: str = "openai/Qwen/Qwen2.5-32B-Instruct-AWQ"
+
+    # ── File handling ────────────────────────────────────────────────
     upload_dir: str = "./tmp_uploads"
     max_upload_size_mb: int = 50
 
-    # ── Server ───────────────────────────────────────────────────────────
+    # ── Server ───────────────────────────────────────────────────────
     host: str = "0.0.0.0"
     port: int = 8000
 

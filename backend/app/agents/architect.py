@@ -1,7 +1,7 @@
 """
 Agent A – The Architect
-Uses DeepSeek-Coder via Ollama/vLLM to write and execute Python/Pandas code
-that cleans a raw CSV: handles missing values, type coercion, and basic QA.
+Uses Qwen2.5-Coder-32B via vLLM on AMD MI300X to write and execute
+Python/Pandas code that cleans a raw CSV.
 """
 
 from __future__ import annotations
@@ -13,13 +13,15 @@ from app.tools import LocalPythonExecutorTool
 
 
 def _build_llm() -> LLM:
-    """Instantiate the Gemini LLM for the Architect."""
+    """Instantiate the Code LLM via vLLM on AMD MI300X."""
     cfg = get_settings()
     return LLM(
         model=cfg.agent_a_model,
+        base_url=cfg.code_llm_base_url,
+        api_key=cfg.vllm_api_key,
         temperature=0.1,       # deterministic code generation
         max_tokens=4096,
-        timeout=180,           # Hindari API timeout
+        timeout=300,           # vLLM lokal lebih stabil, tapi tetap beri margin
     )
 
 

@@ -1,7 +1,7 @@
 """
 Agent B – The ML Scientist
-Trains a baseline model (Random Forest or XGBoost) on the cleaned data
-and returns evaluation metrics (R², Accuracy, etc.).
+Uses Qwen2.5-Coder-32B via vLLM on AMD MI300X to train baseline models
+(Random Forest/XGBoost) and return evaluation metrics.
 """
 
 from __future__ import annotations
@@ -13,13 +13,15 @@ from app.tools import LocalPythonExecutorTool
 
 
 def _build_llm() -> LLM:
-    """Instantiate the Gemini LLM for the ML Scientist."""
+    """Instantiate the Code LLM via vLLM on AMD MI300X."""
     cfg = get_settings()
     return LLM(
         model=cfg.agent_b_model,
+        base_url=cfg.code_llm_base_url,
+        api_key=cfg.vllm_api_key,
         temperature=0.2,
         max_tokens=4096,
-        timeout=180,           # Hindari API timeout
+        timeout=300,
     )
 
 

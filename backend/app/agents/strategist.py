@@ -1,6 +1,6 @@
 """
 Agent C – The Strategist
-Uses Llama 3 (70B) via Ollama/vLLM to synthesise the cleaning report
+Uses Llama 3.3 70B via vLLM on AMD MI300X to synthesise the cleaning report
 and ML metrics into a polished executive summary in Markdown.
 """
 
@@ -12,13 +12,15 @@ from app.config import get_settings
 
 
 def _build_llm() -> LLM:
-    """Instantiate the Groq LLM (Llama 3) for the Strategist."""
+    """Instantiate the Text LLM via vLLM on AMD MI300X."""
     cfg = get_settings()
     return LLM(
         model=cfg.agent_c_model,
+        base_url=cfg.text_llm_base_url,
+        api_key=cfg.vllm_api_key,
         temperature=0.6,       # creative but coherent prose
         max_tokens=4096,
-        timeout=180,           # Hindari API timeout
+        timeout=300,
     )
 
 

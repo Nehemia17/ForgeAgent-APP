@@ -58,10 +58,12 @@ async def startup_event() -> None:
     cfg = get_settings()
     cfg.ensure_upload_dir()
     logger.info("ForgeAgent AI starting up")
-    logger.info("  Upload dir  : %s", cfg.upload_dir)
-    logger.info("  Agent A LLM : %s", cfg.agent_a_model)
-    logger.info("  Agent B LLM : %s", cfg.agent_b_model)
-    logger.info("  Agent C LLM : %s", cfg.agent_c_model)
+    logger.info("  Upload dir    : %s", cfg.upload_dir)
+    logger.info("  Code LLM URL  : %s", cfg.code_llm_base_url)
+    logger.info("  Text LLM URL  : %s", cfg.text_llm_base_url)
+    logger.info("  Agent A Model : %s", cfg.agent_a_model)
+    logger.info("  Agent B Model : %s", cfg.agent_b_model)
+    logger.info("  Agent C Model : %s", cfg.agent_c_model)
 
 
 # ── Routes ───────────────────────────────────────────────────────────────
