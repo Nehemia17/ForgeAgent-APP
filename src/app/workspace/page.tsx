@@ -16,7 +16,10 @@ import {
   AlertCircle,
   Upload,
   File as FileIcon,
-  Download
+  Download,
+  Shield,
+  Wifi,
+  WifiOff
 } from "lucide-react";
 import Link from "next/link";
 import ReactMarkdown from "react-markdown";
@@ -30,7 +33,7 @@ const stages = [
   { id: "report", icon: FileText, title: "INSIGHT", desc: "Finalizing report" },
 ];
 
-const BACKEND_URL = "http://localhost:8000";
+const BACKEND_URL = process.env.NEXT_PUBLIC_BACKEND_URL || "http://localhost:8000";
 
 export default function Workspace() {
   const [currentStageIndex, setCurrentStageIndex] = useState(-1);
@@ -38,12 +41,31 @@ export default function Workspace() {
   const [logs, setLogs] = useState<string[]>([]);
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [results, setResults] = useState<any>(null);
+  const [backendOnline, setBackendOnline] = useState<boolean | null>(null); // null = checking
   const logEndRef = useRef<HTMLDivElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const addLog = (msg: string) => {
     setLogs((prev) => [...prev, `[${new Date().toLocaleTimeString()}] ${msg}`]);
   };
+
+  // Health check: ping backend on mount and every 30s
+  useEffect(() => {
+    const checkHealth = async () => {
+      try {
+        const controller = new AbortController();
+        const timeout = setTimeout(() => controller.abort(), 5000);
+        const res = await fetch(`${BACKEND_URL}/health`, { signal: controller.signal });
+        clearTimeout(timeout);
+        setBackendOnline(res.ok);
+      } catch {
+        setBackendOnline(false);
+      }
+    };
+    checkHealth();
+    const interval = setInterval(checkHealth, 30000);
+    return () => clearInterval(interval);
+  }, []);
 
   useEffect(() => {
     logEndRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -207,9 +229,20 @@ export default function Workspace() {
         </div>
         
         <div className="flex items-center gap-4">
-          <div className="hidden md:flex items-center gap-2 px-3 py-1 bg-lavender/10 border border-lavender/20 rounded-sm text-[10px] font-mono text-lavender uppercase tracking-widest">
-            <div className="w-1.5 h-1.5 rounded-full bg-lavender animate-pulse" />
-            System: MI300X_ACTIVE
+          <div className={`hidden md:flex items-center gap-2 px-3 py-1 border rounded-sm text-[10px] font-mono uppercase tracking-widest transition-colors duration-500 ${
+            backendOnline === null
+              ? "bg-yellow-500/10 border-yellow-500/20 text-yellow-500"
+              : backendOnline
+                ? "bg-lavender/10 border-lavender/20 text-lavender"
+                : "bg-red-500/10 border-red-500/20 text-red-400"
+          }`}>
+            {backendOnline === null ? (
+              <><Loader2 size={10} className="animate-spin" /> Checking...</>
+            ) : backendOnline ? (
+              <><div className="w-1.5 h-1.5 rounded-full bg-lavender animate-pulse" /> System: MI300X_ACTIVE</>
+            ) : (
+              <><WifiOff size={10} /> System: STANDBY</>
+            )}
           </div>
           <button className="p-2 hover:bg-black/5 dark:hover:bg-white/5 rounded-full transition-colors">
             <Settings size={18} />
@@ -217,8 +250,75 @@ export default function Workspace() {
         </div>
       </header>
 
-      <main className="flex-1 flex flex-col lg:flex-row overflow-hidden">
+      <main className="flex-1 flex flex-col lg:flex-row overflow-hidden relative">
         
+        {/* Standby Overlay — shown when backend is offline */}
+        <AnimatePresence>
+          {backendOnline === false && status === "idle" && (
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              className="absolute inset-0 z-40 bg-white/80 dark:bg-charcoal/90 backdrop-blur-md flex items-center justify-center"
+            >
+              <motion.div
+                initial={{ opacity: 0, y: 20, scale: 0.95 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                transition={{ delay: 0.2, duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
+                className="max-w-lg text-center px-8"
+              >
+                <motion.div
+                  animate={{ y: [0, -6, 0] }}
+                  transition={{ duration: 3, repeat: Infinity, ease: "easeInOut" }}
+                  className="w-20 h-20 mx-auto mb-8 rounded-2xl bg-gradient-to-br from-lavender/20 to-amethyst/10 border border-lavender/20 flex items-center justify-center"
+                >
+                  <Shield size={36} className="text-lavender" />
+                </motion.div>
+
+                <h2 className="text-2xl font-bold tracking-tight text-charcoal dark:text-white mb-3">
+                  AI Agents in Standby Mode
+                </h2>
+                <p className="text-sm text-charcoal/60 dark:text-white/60 leading-relaxed mb-6 max-w-sm mx-auto">
+                  The AMD MI300X GPU infrastructure is currently offline to conserve resources. 
+                  The system will be fully operational during the live demo session.
+                </p>
+
+                <div className="flex items-center justify-center gap-3 mb-8">
+                  <div className="flex items-center gap-2 px-4 py-2 bg-lavender/10 border border-lavender/20 rounded-full">
+                    <div className="w-2 h-2 rounded-full bg-amber-400 animate-pulse" />
+                    <span className="text-[10px] font-mono text-lavender uppercase tracking-widest">
+                      Awaiting GPU Connection
+                    </span>
+                  </div>
+                </div>
+
+                <div className="space-y-3 text-left max-w-xs mx-auto">
+                  {[
+                    { label: "Frontend", status: "Online", online: true },
+                    { label: "FastAPI Backend", status: "Offline", online: false },
+                    { label: "vLLM Inference", status: "Offline", online: false },
+                    { label: "AMD MI300X GPU", status: "Standby", online: false },
+                  ].map((item) => (
+                    <div key={item.label} className="flex items-center justify-between text-xs px-4 py-2.5 rounded-md bg-black/[0.02] dark:bg-white/[0.03] border border-parchment/50 dark:border-white/5">
+                      <span className="font-medium text-charcoal/70 dark:text-white/70">{item.label}</span>
+                      <div className="flex items-center gap-2">
+                        <div className={`w-1.5 h-1.5 rounded-full ${item.online ? "bg-green-400" : "bg-charcoal/20 dark:bg-white/20"}`} />
+                        <span className={`font-mono text-[10px] tracking-wider ${item.online ? "text-green-600 dark:text-green-400" : "text-charcoal/40 dark:text-white/40"}`}>
+                          {item.status}
+                        </span>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+
+                <p className="mt-8 text-[10px] font-mono text-charcoal/30 dark:text-white/30 tracking-widest uppercase">
+                  Auto-checking every 30 seconds
+                </p>
+              </motion.div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+
         {/* Left Sidebar: Controls */}
         <aside className="w-full lg:w-80 border-r border-parchment dark:border-white/10 p-6 flex flex-col gap-8 bg-[#faf9f8] dark:bg-[#1a1918] transition-colors">
           <div>
