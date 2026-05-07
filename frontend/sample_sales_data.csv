@@ -1,0 +1,11 @@
+Date,Product,Category,Region,Units_Sold,Unit_Price,Revenue,Discount_Applied
+2024-01-01,Quantum Processor,Hardware,North America,120,450.00,54000.00,No
+2024-01-02,AI Core X1,Hardware,Europe,85,600.00,51000.00,Yes
+2024-01-05,Data Stream Engine,Software,Asia Pacific,200,150.00,30000.00,No
+2024-01-10,Quantum Processor,Hardware,Europe,45,450.00,20250.00,No
+2024-01-12,Neural Link v2,Hardware,North America,300,25.00,7500.00,Yes
+2024-01-15,AI Core X1,Hardware,Asia Pacific,150,600.00,90000.00,No
+2024-01-18,Data Stream Engine,Software,North America,50,150.00,7500.00,Yes
+2024-01-20,Quantum Processor,Hardware,Asia Pacific,10,450.00,4500.00,No
+2024-01-25,Neural Link v2,Hardware,Europe,500,25.00,12500.00,No
+2024-02-01,AI Core X1,Hardware,North America,200,600.00,120000.00,Yes

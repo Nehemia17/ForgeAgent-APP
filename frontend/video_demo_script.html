@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>ForgeAgent AI — Video Demo Script</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap');
+
+    :root {
+      --mysteria: #2d2438;
+      --lavender: #cbb7fb;
+      --amethyst: #9b7ed8;
+      --charcoal: #1c1b1a;
+      --cream: #f5f0e8;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    @page {
+      size: A4;
+      margin: 20mm 18mm;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      color: #1c1b1a;
+      background: #ffffff;
+      line-height: 1.6;
+      font-size: 11pt;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    /* ── Cover Page ── */
+    .cover {
+      page-break-after: always;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      background: linear-gradient(135deg, var(--mysteria) 0%, #1a1525 100%);
+      color: white;
+      padding: 60px 40px;
+      margin: -20mm -18mm;
+      width: calc(100% + 36mm);
+    }
+
+    .cover-icon {
+      font-size: 64px;
+      margin-bottom: 24px;
+    }
+
+    .cover h1 {
+      font-size: 42pt;
+      font-weight: 800;
+      letter-spacing: -1.5px;
+      margin-bottom: 8px;
+      background: linear-gradient(135deg, #fff 0%, var(--lavender) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .cover .subtitle {
+      font-size: 16pt;
+      color: var(--lavender);
+      font-weight: 500;
+      letter-spacing: 4px;
+      text-transform: uppercase;
+      margin-bottom: 48px;
+    }
+
+    .cover-meta {
+      display: flex;
+      gap: 40px;
+      margin-top: 32px;
+    }
+
+    .cover-meta-item {
+      text-align: center;
+    }
+
+    .cover-meta-item .label {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 8pt;
+      color: rgba(255,255,255,0.4);
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      margin-bottom: 4px;
+    }
+
+    .cover-meta-item .value {
+      font-size: 11pt;
+      font-weight: 600;
+      color: rgba(255,255,255,0.9);
+    }
+
+    .cover-divider {
+      width: 60px;
+      height: 2px;
+      background: var(--lavender);
+      margin: 32px auto;
+      opacity: 0.5;
+    }
+
+    /* ── Section Headers ── */
+    .act-header {
+      background: linear-gradient(135deg, var(--mysteria), #352a42);
+      color: white;
+      padding: 20px 28px;
+      border-radius: 8px;
+      margin: 32px 0 20px 0;
+      page-break-after: avoid;
+    }
+
+    .act-header .act-number {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 9pt;
+      color: var(--lavender);
+      text-transform: uppercase;
+      letter-spacing: 3px;
+      margin-bottom: 4px;
+    }
+
+    .act-header h2 {
+      font-size: 20pt;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+      margin-bottom: 4px;
+    }
+
+    .act-header .act-time {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 9pt;
+      color: rgba(255,255,255,0.5);
+    }
+
+    /* ── Important Note Box ── */
+    .note-box {
+      background: #fef3cd;
+      border-left: 4px solid #f0ad4e;
+      padding: 14px 18px;
+      border-radius: 0 6px 6px 0;
+      margin: 16px 0;
+      font-size: 10pt;
+      page-break-inside: avoid;
+    }
+
+    .note-box.tip {
+      background: #d4edda;
+      border-left-color: #28a745;
+    }
+
+    .note-box.danger {
+      background: #f8d7da;
+      border-left-color: #dc3545;
+    }
+
+    .note-box strong {
+      display: block;
+      margin-bottom: 4px;
+      font-size: 9pt;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    /* ── Tables ── */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 16px 0;
+      font-size: 10pt;
+      page-break-inside: avoid;
+    }
+
+    thead th {
+      background: var(--charcoal);
+      color: white;
+      font-weight: 600;
+      text-align: left;
+      padding: 10px 14px;
+      font-size: 9pt;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    thead th:first-child { border-radius: 6px 0 0 0; }
+    thead th:last-child { border-radius: 0 6px 0 0; }
+
+    tbody td {
+      padding: 10px 14px;
+      border-bottom: 1px solid #eee;
+      vertical-align: top;
+    }
+
+    tbody tr:nth-child(even) { background: #faf9f8; }
+    tbody tr:last-child td:first-child { border-radius: 0 0 0 6px; }
+    tbody tr:last-child td:last-child { border-radius: 0 0 6px 0; }
+
+    /* ── Narration Blocks ── */
+    .narration {
+      background: #f7f5ff;
+      border: 1px solid #e8e0ff;
+      border-radius: 8px;
+      padding: 20px 24px;
+      margin: 16px 0;
+      page-break-inside: avoid;
+    }
+
+    .narration-label {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 8pt;
+      color: var(--amethyst);
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .narration-label::before {
+      content: '🎙️';
+    }
+
+    .narration blockquote {
+      border: none;
+      padding: 0;
+      margin: 0;
+      font-style: italic;
+      color: #333;
+      line-height: 1.8;
+    }
+
+    .narration blockquote strong {
+      font-style: normal;
+      color: var(--charcoal);
+      font-size: 11.5pt;
+    }
+
+    .narration .stage-direction {
+      font-size: 9pt;
+      color: #888;
+      font-style: italic;
+      margin: 8px 0;
+    }
+
+    /* ── Checklist ── */
+    .checklist {
+      list-style: none;
+      padding: 0;
+    }
+
+    .checklist li {
+      padding: 8px 0 8px 32px;
+      position: relative;
+      border-bottom: 1px solid #f0f0f0;
+      font-size: 10.5pt;
+    }
+
+    .checklist li::before {
+      content: '☐';
+      position: absolute;
+      left: 4px;
+      font-size: 14pt;
+      color: var(--amethyst);
+    }
+
+    /* ── Page Break Utility ── */
+    .page-break {
+      page-break-before: always;
+    }
+
+    /* ── Sub Headers ── */
+    h3 {
+      font-size: 13pt;
+      font-weight: 700;
+      color: var(--charcoal);
+      margin: 24px 0 12px 0;
+      padding-bottom: 6px;
+      border-bottom: 2px solid #f0f0f0;
+    }
+
+    p { margin: 8px 0; }
+
+    /* ── Footer ── */
+    .page-footer {
+      margin-top: 48px;
+      padding-top: 16px;
+      border-top: 1px solid #e0e0e0;
+      text-align: center;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 8pt;
+      color: #aaa;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ═══════════════ COVER PAGE ═══════════════ -->
+  <div class="cover">
+    <div class="cover-icon">🎬</div>
+    <h1>ForgeAgent AI</h1>
+    <div class="subtitle">Video Demo Script</div>
+    <div class="cover-divider"></div>
+    <div class="cover-meta">
+      <div class="cover-meta-item">
+        <div class="label">Duration</div>
+        <div class="value">~3 Minutes</div>
+      </div>
+      <div class="cover-meta-item">
+        <div class="label">Language</div>
+        <div class="value">English</div>
+      </div>
+      <div class="cover-meta-item">
+        <div class="label">Tone</div>
+        <div class="value">Cinematic & Confident</div>
+      </div>
+      <div class="cover-meta-item">
+        <div class="label">Music</div>
+        <div class="value">Epic Ambient Electronic</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════ ACT 1 ═══════════════ -->
+  <div class="act-header">
+    <div class="act-number">Act 1</div>
+    <h2>🔥 The Hook</h2>
+    <div class="act-time">0:00 – 0:30</div>
+  </div>
+
+  <div class="note-box">
+    <strong>⚠️ Critical</strong>
+    This is the most important 30 seconds. You must capture the viewer's attention instantly. <strong>Do NOT start with "Hi, my name is..."</strong>. Start with the PRODUCT. Let the visuals speak first.
+  </div>
+
+  <h3>Visual Direction</h3>
+  <table>
+    <thead>
+      <tr><th>Timestamp</th><th>What's On Screen</th><th>Camera Action</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>0:00 – 0:03</td>
+        <td>Black screen</td>
+        <td>Fade in from black</td>
+      </tr>
+      <tr>
+        <td>0:03 – 0:08</td>
+        <td>Landing page Hero section loads — the terminal animation starts typing <code>crew.init()</code>, agents come online one by one with checkmarks ✓</td>
+        <td>Slow zoom into the terminal mockup</td>
+      </tr>
+      <tr>
+        <td>0:08 – 0:15</td>
+        <td>Scroll down to reveal <em>"Three Specialized AI Agents"</em> — the 3 agent cards float in with hover animation</td>
+        <td>Hold still, let animations speak</td>
+      </tr>
+      <tr>
+        <td>0:15 – 0:22</td>
+        <td>Quick scroll to the Pipeline section — 5 stages animate in sequence: DATA INGEST → SCHEMA MAP → ML TRAIN → EVALUATE → INSIGHT</td>
+        <td>Smooth scroll, medium speed</td>
+      </tr>
+      <tr>
+        <td>0:22 – 0:30</td>
+        <td>Scroll to Infrastructure section — AMD MI300X spec sheet with live GPU telemetry numbers flickering (94.7%, 68°C, 712W)</td>
+        <td>Pause here, let numbers flicker live</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h3>Narration Script</h3>
+  <div class="narration">
+    <div class="narration-label">Voiceover</div>
+    <blockquote>
+      <div class="stage-direction">[0:00 — Silence for 3 seconds. Let the black screen build tension.]</div>
+      <p><strong>"What if your entire data science team... was an AI?"</strong></p>
+      <div class="stage-direction">[Pause 1 second]</div>
+      <p><strong>"ForgeAgent AI is an autonomous multi-agent system. Three specialized AI agents — a Data Architect, a Machine Learning Scientist, and a Business Strategist — working together, with zero human intervention."</strong></p>
+      <div class="stage-direction">[Pause — as pipeline section animates in]</div>
+      <p><strong>"From raw CSV... to cleaned data... to trained models... to a boardroom-ready business report. All powered by a 192-gigabyte AMD Instinct MI300X GPU, running locally in our own cloud."</strong></p>
+    </blockquote>
+  </div>
+
+  <!-- ═══════════════ ACT 2 ═══════════════ -->
+  <div class="page-break"></div>
+  <div class="act-header">
+    <div class="act-number">Act 2</div>
+    <h2>🧠 The Live Demo</h2>
+    <div class="act-time">0:30 – 2:00</div>
+  </div>
+
+  <div class="note-box tip">
+    <strong>💡 Key Principle</strong>
+    This is where you prove it's REAL. The judges need to see the app actually working, not just a landing page. This section is the heart of your video.
+  </div>
+
+  <h3>Visual Direction</h3>
+  <table>
+    <thead>
+      <tr><th>Timestamp</th><th>What's On Screen</th><th>Camera Action</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>0:30 – 0:35</td>
+        <td>Click <strong>"INITIALIZE CREW"</strong> button on the Hero section</td>
+        <td>Quick, confident cursor movement</td>
+      </tr>
+      <tr>
+        <td>0:35 – 0:40</td>
+        <td>Workspace page loads — the Upload CSV area and 5-stage workflow are all gray/waiting</td>
+        <td>Hold still, let the UI settle</td>
+      </tr>
+      <tr>
+        <td>0:40 – 0:50</td>
+        <td>Click "Upload CSV" → select <code>sample_sales_data.csv</code> → file name appears with the purple icon</td>
+        <td>Normal speed, deliberate</td>
+      </tr>
+      <tr>
+        <td>0:50 – 0:55</td>
+        <td>Click the purple <strong>"INITIALIZE CREW"</strong> button at the bottom of the sidebar</td>
+        <td>Deliberate, dramatic click</td>
+      </tr>
+      <tr>
+        <td>0:55 – 1:05</td>
+        <td><strong>Stage 1 lights up</strong> (DATA INGEST) — progress bar starts moving — real-time logs scroll: <em>"Pipeline initiated..."</em></td>
+        <td>Focus on the progress bar</td>
+      </tr>
+      <tr>
+        <td>1:05 – 1:15</td>
+        <td><strong>Stage 2 lights up</strong> (SCHEMA MAP) — pulsing border animation — log: <em>"Architect: Analysing raw CSV..."</em></td>
+        <td>Split between icons and console</td>
+      </tr>
+      <tr>
+        <td>1:15 – 1:30</td>
+        <td><strong>Stage 3 lights up</strong> (ML TRAIN) — log: <em>"Scientist: Training baseline models..."</em></td>
+        <td>Hold, let it breathe</td>
+      </tr>
+      <tr>
+        <td>1:30 – 1:40</td>
+        <td><strong>Stage 4 lights up</strong> (EVALUATE) — completion messages appear in logs</td>
+        <td>Quick glance</td>
+      </tr>
+      <tr>
+        <td>1:40 – 1:50</td>
+        <td><strong>Stage 5 lights up</strong> (INSIGHT) — <em>"Strategist: Synthesising results..."</em></td>
+        <td>Hold on screen</td>
+      </tr>
+      <tr>
+        <td>1:50 – 2:00</td>
+        <td>🎉 <strong>"PIPELINE SUCCESSFUL"</strong> card appears — results show Agent Outputs + Executive Summary in Markdown</td>
+        <td>Slow zoom into results</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h3>Narration Script</h3>
+  <div class="narration">
+    <div class="narration-label">Voiceover</div>
+    <blockquote>
+      <p><strong>"Let me show you ForgeAgent in action."</strong></p>
+      <div class="stage-direction">[Click INITIALIZE CREW]</div>
+      <p><strong>"This is Mission Control. I'll upload a raw sales dataset — ten thousand rows of messy, real-world data."</strong></p>
+      <div class="stage-direction">[Upload the CSV]</div>
+      <p><strong>"Now I press one button. Watch what happens."</strong></p>
+      <div class="stage-direction">[Click INITIALIZE CREW — pause 2 seconds, let UI animate]</div>
+      <p><strong>"The Data Architect agent has just connected to our GPU server. It's analyzing the schema, detecting missing values, and writing Python cleaning code — autonomously."</strong></p>
+      <div class="stage-direction">[As Stage 2 activates]</div>
+      <p><strong>"Now the ML Scientist takes over. It's selecting the best algorithm for this dataset — Random Forest and XGBoost — training both models, and evaluating their performance."</strong></p>
+      <div class="stage-direction">[As Stage 3–4 activate]</div>
+      <p><strong>"And finally, the Insight Strategist. This agent reads everything the previous agents produced and writes a full executive business report — in plain English, ready for the boardroom."</strong></p>
+      <div class="stage-direction">[Pipeline completes]</div>
+      <p><strong>"And just like that — from raw data to business intelligence. Zero human intervention. Fully autonomous."</strong></p>
+    </blockquote>
+  </div>
+
+  <!-- ═══════════════ ACT 3 ═══════════════ -->
+  <div class="page-break"></div>
+  <div class="act-header">
+    <div class="act-number">Act 3</div>
+    <h2>📊 The Results</h2>
+    <div class="act-time">2:00 – 2:30</div>
+  </div>
+
+  <h3>Visual Direction</h3>
+  <table>
+    <thead>
+      <tr><th>Timestamp</th><th>What's On Screen</th><th>Camera Action</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>2:00 – 2:10</td>
+        <td>Scroll through the Executive Summary — show Markdown headings: "Executive Overview", "Data Health", "Predictive Insights", "Strategic Recommendations"</td>
+        <td>Slow scroll within results box</td>
+      </tr>
+      <tr>
+        <td>2:10 – 2:20</td>
+        <td>Click <strong>"DOWNLOAD REPORT"</strong> → PDF downloads → Open the multi-page PDF and flip through pages</td>
+        <td>Show multi-page PDF briefly</td>
+      </tr>
+      <tr>
+        <td>2:20 – 2:30</td>
+        <td>Switch to <strong>full-screen Windows Terminal</strong> — large font, dark background — showing CrewAI agent logs with colors</td>
+        <td>Hold for dramatic effect</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h3>Narration Script</h3>
+  <div class="narration">
+    <div class="narration-label">Voiceover</div>
+    <blockquote>
+      <p><strong>"Here's the executive summary our AI Strategist wrote. Notice — no technical jargon. It speaks in business language: revenue impact, strategic recommendations, risk assessment."</strong></p>
+      <div class="stage-direction">[Click download]</div>
+      <p><strong>"And with one click, a professional multi-page PDF report is generated — ready to be handed to any executive or stakeholder."</strong></p>
+      <div class="stage-direction">[Switch to terminal view]</div>
+      <p><strong>"Behind the scenes, here's what's really happening. Three AI agents, thinking independently, communicating through CrewAI, running on our dedicated AMD MI300X GPU in real time."</strong></p>
+    </blockquote>
+  </div>
+
+  <!-- ═══════════════ ACT 4 ═══════════════ -->
+  <div class="act-header">
+    <div class="act-number">Act 4</div>
+    <h2>🏗️ The Architecture</h2>
+    <div class="act-time">2:30 – 2:50</div>
+  </div>
+
+  <h3>Visual Direction</h3>
+  <table>
+    <thead>
+      <tr><th>Timestamp</th><th>What's On Screen</th><th>Camera Action</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>2:30 – 2:40</td>
+        <td>Show the Infrastructure section of the landing page or a separate architecture slide</td>
+        <td>Hold steady</td>
+      </tr>
+      <tr>
+        <td>2:40 – 2:50</td>
+        <td>Highlight the flow: <strong>Next.js → FastAPI → vLLM → AMD MI300X</strong></td>
+        <td>Zoom or highlight each component</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h3>Narration Script</h3>
+  <div class="narration">
+    <div class="narration-label">Voiceover</div>
+    <blockquote>
+      <p><strong>"The architecture is fully self-hosted. Our Next.js frontend communicates with a FastAPI backend, which orchestrates three CrewAI agents. Each agent is powered by Qwen 2.5 — a 32-billion parameter large language model — served through vLLM on a dedicated AMD Instinct MI300X with 192 gigabytes of HBM3 memory."</strong></p>
+      <p><strong>"No OpenAI. No third-party APIs. One hundred percent local. One hundred percent autonomous."</strong></p>
+    </blockquote>
+  </div>
+
+  <!-- ═══════════════ ACT 5 ═══════════════ -->
+  <div class="act-header">
+    <div class="act-number">Act 5</div>
+    <h2>🎯 The Closing</h2>
+    <div class="act-time">2:50 – 3:10</div>
+  </div>
+
+  <h3>Visual Direction</h3>
+  <table>
+    <thead>
+      <tr><th>Timestamp</th><th>What's On Screen</th><th>Camera Action</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>2:50 – 3:00</td>
+        <td>Return to landing page Hero — the terminal animation is still looping, cursor blinking</td>
+        <td>Slow zoom out</td>
+      </tr>
+      <tr>
+        <td>3:00 – 3:10</td>
+        <td>Fade to black with text: <strong>"ForgeAgent AI — The Autonomous Data Engineering Crew"</strong></td>
+        <td>Fade out to black</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h3>Narration Script</h3>
+  <div class="narration">
+    <div class="narration-label">Voiceover</div>
+    <blockquote>
+      <p><strong>"ForgeAgent AI doesn't just process data. It thinks about data. It cleans it, learns from it, and tells you what it means — all on its own."</strong></p>
+      <div class="stage-direction">[Pause 2 seconds]</div>
+      <p><strong>"This is ForgeAgent. The future of autonomous data engineering."</strong></p>
+      <div class="stage-direction">[Fade to black]</div>
+    </blockquote>
+  </div>
+
+  <!-- ═══════════════ CHECKLIST ═══════════════ -->
+  <div class="page-break"></div>
+  <div class="act-header">
+    <div class="act-number">Appendix</div>
+    <h2>📋 Pre-Recording Checklist</h2>
+    <div class="act-time">Complete before pressing record</div>
+  </div>
+
+  <ul class="checklist">
+    <li><strong>Backend running:</strong> <code>python -m app.main</code> in a separate terminal (not visible on screen)</li>
+    <li><strong>Frontend running:</strong> <code>npm run dev</code> → browser at <code>http://localhost:3000</code></li>
+    <li><strong>GPU Droplet ON:</strong> vLLM Docker containers running on ports 8001 &amp; 8002</li>
+    <li><strong>.env has correct IP:</strong> Verify the Droplet IP matches your current Droplet</li>
+    <li><strong>Sample CSV ready:</strong> Have <code>sample_sales_data.csv</code> easily accessible on Desktop</li>
+    <li><strong>Browser clean:</strong> Chrome/Edge in full screen (F11), hide bookmarks bar, no other tabs</li>
+    <li><strong>Screen recorder ready:</strong> OBS Studio or Windows built-in recorder</li>
+    <li><strong>Terminal for Act 3:</strong> Windows Terminal open separately, font size 20+, dark theme</li>
+    <li><strong>Internet:</strong> Use mobile hotspot (confirmed working with Droplet)</li>
+    <li><strong>Practice narration 3 times</strong> before the actual recording</li>
+  </ul>
+
+  <h3>🎵 Royalty-Free Music Suggestions</h3>
+  <table>
+    <thead>
+      <tr><th>Mood</th><th>Source</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Epic tech ambient</td><td>YouTube Audio Library → search "technology cinematic"</td></tr>
+      <tr><td>Subtle electronic</td><td>Pixabay Music → search "futuristic"</td></tr>
+      <tr><td>Corporate inspiring</td><td>Mixkit → search "technology"</td></tr>
+    </tbody>
+  </table>
+
+  <div class="note-box danger">
+    <strong>⚠️ Warning</strong>
+    Do NOT use copyrighted music. Hackathon videos often get flagged and disqualified. Stick to royalty-free sources listed above.
+  </div>
+
+  <h3>💡 Pro Tips</h3>
+  <table>
+    <thead>
+      <tr><th>#</th><th>Tip</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>1</td><td><strong>Record at 1080p or higher</strong> — judges watch on big screens</td></tr>
+      <tr><td>2</td><td><strong>Practice narration 3 times</strong> before recording — confidence is everything</td></tr>
+      <tr><td>3</td><td><strong>Speed up waiting parts</strong> (model training) in post-edit to 2x–4x — nobody wants a loading screen</td></tr>
+      <tr><td>4</td><td><strong>Add subtle zoom effects</strong> in editing to keep the video dynamic and alive</td></tr>
+      <tr><td>5</td><td><strong>First 5 seconds decide everything</strong> — start with the product, not your face</td></tr>
+    </tbody>
+  </table>
+
+  <div class="page-footer">
+    Generated by ForgeAgent AI · Hackathon Demo Script · Confidential
+  </div>
+
+</body>
+</html>
